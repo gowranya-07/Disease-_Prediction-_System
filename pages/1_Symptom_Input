@@ -1,0 +1,61 @@
+
+import streamlit as st
+import pandas as pd
+
+st.set_page_config(
+    page_title="Symptom Input",
+    page_icon="🩺"
+)
+
+st.title("🩺 Symptom Input")
+st.write("Enter your details and select your symptoms.")
+
+# Patient details
+name = st.text_input("Patient Name")
+age = st.number_input(
+    "Patient Age",
+    min_value=1,
+    max_value=120,
+    value=18
+)
+
+st.divider()
+
+# Load symptoms from dataset
+data = pd.read_csv("dataset.csv")
+
+symptom_columns = [
+    col for col in data.columns
+    if col.startswith("Symptom_")
+]
+
+all_symptoms = set()
+
+for column in symptom_columns:
+    for symptom in data[column].dropna():
+        symptom = str(symptom).strip().lower()
+        if symptom and symptom.lower() != "nan":
+            all_symptoms.add(symptom)
+
+symptom_list = sorted(all_symptoms)
+
+st.subheader("Select Your Symptoms")
+
+selected_symptoms = st.multiselect(
+    "Choose one or more symptoms:",
+    options=symptom_list
+)
+
+st.write("Total available symptoms:", len(symptom_list))
+
+if st.button("Predict Disease"):
+    if not name.strip():
+        st.error("Please enter your name.")
+    elif not selected_symptoms:
+        st.warning("Please select at least one symptom.")
+    else:
+        st.session_state["patient_name"] = name
+        st.session_state["patient_age"] = age
+        st.session_state["symptoms"] = selected_symptoms
+
+        st.switch_page("pages/2_Prediction_Result.py")
